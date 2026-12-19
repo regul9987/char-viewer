@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -145,16 +148,31 @@
   <button id="fsBtn" onclick="toggleFullscreen()">전체화면</button>
 </div>
 
+<template id="image-list">
+  {% assign image_extensions = '.png,.jpg,.jpeg,.webp,.gif,.avif,.bmp,.svg' | split: ',' %}
+  {% for file in site.static_files %}
+    {% assign extension = file.extname | downcase %}
+    {% if image_extensions contains extension %}
+      <span data-path="{{ file.path | escape }}"></span>
+    {% endif %}
+  {% endfor %}
+</template>
+
 <script>
-  // =========================================================================
-  // [제작자 설정] 여기에 공유할 이미지 경로 또는 URL을 순서대로 넣으세요.
-  // =========================================================================
-  const IMAGES = [
-    ...Array.from({ length: 64 }, (_, i) => `./zzz(${i + 1}).png`),
-    './zzz.png',
-    ...Array.from({ length: 15 }, (_, i) => `./카제나(${i + 1}).png`),
-    './카제나.png'
-  ];
+  // GitHub Pages가 배포할 때 실제 이미지 파일 목록을 자동 생성합니다.
+  const paths = Array.from(
+    document.getElementById('image-list').content.querySelectorAll('[data-path]'),
+    element => element.dataset.path
+  );
+  const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  const numbered = /\(\d+\)(?=\.[^.]+$)/;
+  const group = path => path.replace(numbered, '');
+  paths.sort((a, b) => collator.compare(group(a), group(b))
+    || Number(!numbered.test(a)) - Number(!numbered.test(b))
+    || collator.compare(a, b));
+  const IMAGES = paths.map(path =>
+    '.' + path.split('/').map(encodeURIComponent).join('/')
+  );
 
   const DEFAULT_SETTINGS = {
     maxCycles: 5,
