@@ -280,34 +280,35 @@ const IMAGES = [
     requestAnimationFrame(animate);
   }
 
+  function toggleFullscreen() {
+    const btn = document.getElementById('fsBtn');
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+      if (btn) btn.textContent = '창모드';
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      if (btn) btn.textContent = '전체화면';
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('fsBtn');
+    if (!btn) return;
+    btn.textContent = document.fullscreenElement ? '창모드' : '전체화면';
+  });
+
   applySplit();
   loadImageAt(0);
   requestAnimationFrame(animate);
 </script>
- function toggleFullscreen() {
-  const btn = document.getElementById('fsBtn');
-  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-    const el = document.documentElement;
-    if (el.requestFullscreen) {
-      el.requestFullscreen();
-    } else if (el.webkitRequestFullscreen) {
-      el.webkitRequestFullscreen();
-    }
-    btn.textContent = '창모드';
-  } else {
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-    } else if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
-    }
-    btn.textContent = '전체화면';
-  }
-}
-
-document.addEventListener('fullscreenchange', () => {
-  const btn = document.getElementById('fsBtn');
-  if (!btn) return;
-  btn.textContent = document.fullscreenElement ? '창모드' : '전체화면';
-});
 </body>
 </html>
