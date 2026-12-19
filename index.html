@@ -115,6 +115,7 @@
   <label>팬크기 <input type="range" id="scale" min="80" max="250" value="140"></label>
   <label>분할 <input type="range" id="split" min="20" max="70" value="45"></label>
   <button id="bgBtn">배경</button>
+  <button id="fsBtn" onclick="toggleFullscreen()" style="margin-left:6px;">전체화면</button>
 </div>
 
 <script>
@@ -283,5 +284,30 @@ const IMAGES = [
   loadImageAt(0);
   requestAnimationFrame(animate);
 </script>
+ function toggleFullscreen() {
+  const btn = document.getElementById('fsBtn');
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen();
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+    btn.textContent = '창모드';
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+    btn.textContent = '전체화면';
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const btn = document.getElementById('fsBtn');
+  if (!btn) return;
+  btn.textContent = document.fullscreenElement ? '창모드' : '전체화면';
+});
 </body>
 </html>
